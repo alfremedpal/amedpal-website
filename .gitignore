@@ -25,3 +25,8 @@ pnpm-debug.log*
 
 # wrangler
 .wrangler/
+
+# local AI and design tools, with their reports and notes
+.claude/
+.impeccable/
+PRODUCT.md

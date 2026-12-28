@@ -1,101 +1,65 @@
 ---
-// Monochrome logo row (brand colour on hover) plus AWS services as text tags.
-import { tools, awsServices } from '../data/stack';
+// Main tools, grouped by job and named. AWS services have no logos (see stack.ts).
+import { stack } from '../data/stack';
 import { useTranslations } from '../i18n/ui';
 
 const t = useTranslations(Astro.currentLocale);
+const groups = [
+	{ name: t.services.groups.infrastructure, tools: stack.infrastructure },
+	{ name: t.services.groups.code, tools: stack.code },
+	{ name: 'AWS', tools: stack.aws },
+];
 ---
 
 <div class="stack">
-	<p class="label">{t.services.tools}</p>
-	<ul class="logos" role="list">
+	<p class="intro">{t.services.tools}</p>
+	<dl>
 		{
-			tools.map((tool) => (
-				<li style={`--c:${tool.hex}`} title={tool.name}>
-					<svg viewBox="0 0 24 24" width="28" height="28" role="img" aria-label={tool.name}>
-						<path d={tool.path} fill="currentColor" />
-					</svg>
-				</li>
+			groups.map((g) => (
+				<div class="group">
+					<dt class="label">{g.name}</dt>
+					{g.tools.map((tool) => (
+						<dd>
+							{tool.path && (
+								<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+									<path d={tool.path} fill="currentColor" />
+								</svg>
+							)}
+							{tool.name}
+						</dd>
+					))}
+				</div>
 			))
 		}
-		<li class="more">{t.services.toolsMore}</li>
-	</ul>
-	<div class="aws">
-		<span class="tag aws-name">AWS</span>
-		<ul class="aws-list" role="list" aria-label="AWS">
-			{awsServices.map((s) => <li class="tag">{s}</li>)}
-			<li class="tag tag-more">{t.services.awsMore}</li>
-		</ul>
-	</div>
+	</dl>
 </div>
 
 <style>
 	.stack {
-		margin-top: 2.5rem;
+		margin-top: 1rem;
 		padding-top: 2rem;
 		border-top: 1px solid var(--line);
 	}
-	ul {
-		list-style: none;
-		padding: 0;
-		margin: 0;
+	dl {
+		display: grid;
+		gap: 1.25rem;
+		margin: 1.25rem 0 0;
 	}
-	.logos {
+	.group {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1.25rem 1.75rem;
-		margin-top: 1.25rem;
-		color: var(--muted);
-	}
-	.logos li {
-		display: flex;
-		transition:
-			color 0.2s ease,
-			transform 0.2s ease;
-	}
-	/* Brand colour, nudged toward the text colour so it reads in both themes. */
-	.logos li:not(.more):hover {
-		color: color-mix(in srgb, var(--c) 75%, var(--ink));
-		transform: translateY(-2px);
-	}
-	/* Signals the lists aren't exhaustive. */
-	.logos .more {
 		align-items: center;
-		font-family: var(--mono);
-		font-size: 0.8125rem;
+		gap: 0.35rem 1.25rem;
 	}
-	.aws {
-		display: flex;
-		flex-wrap: wrap;
+	dt {
+		flex: 0 0 100%;
+	}
+	dd {
+		display: inline-flex;
+		align-items: center;
 		gap: 0.5rem;
-		margin-top: 1.5rem;
-	}
-	/* Tags flow with the AWS label; the list keeps its semantics for screen readers. */
-	.aws-list {
-		display: contents;
-	}
-	.tag {
-		padding: 0.3rem 0.65rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		font-family: var(--mono);
-		font-size: 0.8125rem;
+		margin: 0;
+		font-size: 1rem;
 		color: var(--muted);
-	}
-	.tag-more {
-		border-style: dashed;
-	}
-	.tag-more::before {
-		content: '+ ' / '';
-	}
-	.aws .aws-name {
-		border-color: var(--ink);
-		color: var(--ink);
-		font-weight: 500;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.logos li:hover {
-			transform: none;
-		}
 	}
 </style>

@@ -1,24 +1,20 @@
 ---
-// Contact buttons (WhatsApp first, then call booking) and the email link.
+// WhatsApp button, the email link, and what to expect after getting in touch.
 // WhatsApp is hidden while site.whatsapp is empty.
-import { site } from '../data/site';
+import ExternalLink from './ExternalLink.astro';
+import { site, whatsappUrl } from '../data/site';
 import { useTranslations } from '../i18n/ui';
 
 const t = useTranslations(Astro.currentLocale);
 
-const book = { href: site.calendly, label: t.cta.book };
-const whatsapp = site.whatsapp
-	? { href: `https://wa.me/${site.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(t.cta.whatsappText)}`, label: t.cta.whatsapp }
-	: null;
-
-const [primary, secondary] = whatsapp ? [whatsapp, book] : [book, null];
+const whatsapp = whatsappUrl(t.cta.whatsappText);
 ---
 
 <div class="actions">
-	<a class="btn" href={primary.href} target="_blank" rel="noreferrer">{primary.label}</a>
-	{secondary && <a class="btn btn-secondary" href={secondary.href} target="_blank" rel="noreferrer">{secondary.label}</a>}
-	<a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+	{whatsapp && <ExternalLink class="btn" href={whatsapp}>{t.cta.whatsapp}</ExternalLink>}
+	<p>{t.cta.orEmail} <a class="link" href={`mailto:${site.email}`}>{site.email}</a></p>
 </div>
+<p class="note">{t.cta.note}</p>
 
 <style>
 	.actions {
@@ -43,24 +39,28 @@ const [primary, secondary] = whatsapp ? [whatsapp, book] : [book, null];
 			color 0.2s ease,
 			transform 0.2s ease;
 	}
-	.btn:hover {
-		background: var(--accent);
-		border-color: var(--accent);
-		transform: translateY(-1px);
+	/* Hover devices only: on touch the colour would stick after a tap. */
+	@media (hover: hover) {
+		.btn:hover {
+			background: var(--accent);
+			border-color: var(--accent);
+		}
 	}
-	/* Outlined, so it doesn't compete with the primary button. */
-	.btn-secondary {
-		background: transparent;
-		color: var(--ink);
-		border-color: var(--muted); /* --line is too faint (<3:1) for a button edge */
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.btn:hover {
+			transform: translateY(-1px);
+		}
 	}
-	.btn-secondary:hover {
-		background: transparent;
-		color: var(--accent);
-		border-color: var(--accent);
+	.note {
+		margin-top: 1rem;
+		font-size: 0.9375rem;
+		color: var(--muted);
 	}
-	/* Phones: buttons stack at full width, same size. */
+	/* Phones: full-width button. */
 	@media (max-width: 40rem) {
+		.actions {
+			margin-top: 1.5rem;
+		}
 		.btn {
 			width: 100%;
 			text-align: center;

@@ -1,0 +1,52 @@
+---
+// One page for both languages: Cloudflare serves it for any unknown address.
+import Layout from '../layouts/Layout.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import { whatsappUrl } from '../data/site';
+import { getDict } from '../i18n/ui';
+
+const en = getDict('en');
+const es = getDict('es');
+const versions = [
+	{ lang: 'en', title: 'This page doesn’t exist.', home: 'Go to the home page', href: '/', cta: en.cta },
+	{ lang: 'es-MX', title: 'Esta página no existe.', home: 'Ir a la página de inicio', href: '/es/', cta: es.cta },
+];
+---
+
+<Layout errorTitle="Page not found · Página no encontrada">
+	<main id="main" tabindex="-1" class="wrap">
+		{
+			versions.map((v, i) => {
+				const Title = i === 0 ? 'h1' : 'h2';
+				const whatsapp = whatsappUrl(v.cta.whatsappText);
+				return (
+					<section lang={v.lang}>
+						<Title class="title">{v.title}</Title>
+						<p>
+							<a class="link" href={v.href}>{v.home}</a>
+							{whatsapp && <ExternalLink class="link" href={whatsapp}>{v.cta.whatsapp}</ExternalLink>}
+						</p>
+					</section>
+				);
+			})
+		}
+	</main>
+</Layout>
+
+<style>
+	main {
+		display: grid;
+		gap: 4rem;
+		padding-top: clamp(4rem, 16vh, 9rem);
+		padding-bottom: 4rem;
+	}
+	.title {
+		font-size: clamp(2.25rem, 6vw, 4rem);
+	}
+	p {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.25rem 2rem;
+		margin-top: 1.5rem;
+	}
+</style>

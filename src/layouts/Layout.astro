@@ -1,9 +1,14 @@
 ---
 import '../styles/global.css';
 import { getAbsoluteLocaleUrl } from 'astro:i18n';
-import LanguageSuggestion from '../components/LanguageSuggestion.astro';
 import { languages, defaultLang, getLang, useTranslations } from '../i18n/ui';
 import { site } from '../data/site';
+
+interface Props {
+	/** Title of the error page. Set, it also keeps the page out of search engines. */
+	errorTitle?: string;
+}
+const { errorTitle } = Astro.props;
 
 const lang = getLang(Astro.currentLocale);
 const t = useTranslations(Astro.currentLocale);
@@ -17,7 +22,9 @@ const alternates = (Object.keys(languages) as (keyof typeof languages)[]).map((l
 
 const url = getAbsoluteLocaleUrl(lang, path);
 const home = getAbsoluteLocaleUrl(defaultLang, '');
-const ogImage = new URL('/icon-512.png', home).href;
+// Share preview (1200x630), one per language. The hero title and eyebrow are part
+// of the picture: redo both images when either changes.
+const ogImage = new URL(`/og-${lang}.png`, home).href;
 
 // Structured data: who runs the site and what the business offers.
 const jsonLd = {
@@ -65,11 +72,19 @@ const jsonLd = {
 			href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=IBM+Plex+Mono:wght@400;500&display=swap"
 			rel="stylesheet"
 		/>
-		<title>{t.meta.title}</title>
+		<title>{errorTitle ?? t.meta.title}</title>
 		<link rel="sitemap" href="/sitemap-index.xml" />
-		<link rel="canonical" href={url} />
-		{alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
-		<link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl(defaultLang, path)} />
+		{
+			errorTitle ? (
+				<meta name="robots" content="noindex" />
+			) : (
+				<>
+					<link rel="canonical" href={url} />
+					{alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+					<link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl(defaultLang, path)} />
+				</>
+			)
+		}
 
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content={site.brand} />
@@ -77,13 +92,16 @@ const jsonLd = {
 		<meta property="og:description" content={t.meta.description} />
 		<meta property="og:url" content={url} />
 		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={`${t.hero.titleA} ${t.hero.titleB}`} />
 		<meta property="og:locale" content={languages[lang].ogLocale} />
 		{
 			(Object.keys(languages) as (keyof typeof languages)[])
 				.filter((l) => l !== lang)
 				.map((l) => <meta property="og:locale:alternate" content={languages[l].ogLocale} />)
 		}
-		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:card" content="summary_large_image" />
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />
 
 		<script is:inline>
@@ -99,6 +117,8 @@ const jsonLd = {
 		</script>
 		<script is:inline>
 			document.documentElement.classList.add('js');
+			// If the reveal script below never runs, show everything anyway.
+			setTimeout(() => document.documentElement.dataset.reveal || document.documentElement.classList.remove('js'), 4000);
 			try {
 				const t = localStorage.getItem('theme');
 				if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
@@ -106,11 +126,12 @@ const jsonLd = {
 		</script>
 	</head>
 	<body>
+		<a class="skip" href="#main">{t.nav.skip}</a>
 		<slot />
-		{lang === defaultLang && <LanguageSuggestion />}
 
 		<script>
 			// Gentle fade-in for sections as they enter the viewport.
+			document.documentElement.dataset.reveal = 'on';
 			const els = document.querySelectorAll('[data-reveal]');
 			const io = new IntersectionObserver(
 				(entries) => {
@@ -124,6 +145,10 @@ const jsonLd = {
 				{ rootMargin: '0px 0px -10% 0px' },
 			);
 			els.forEach((el) => io.observe(el));
+			// Jumping to a section shows them all, so the scroll doesn't pass through blank ones.
+			document.querySelectorAll('a[href^="#"]').forEach((a) =>
+				a.addEventListener('click', () => els.forEach((el) => el.classList.add('is-visible'))),
+			);
 		</script>
 	</body>
 </html>

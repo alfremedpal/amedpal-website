@@ -1,87 +1,83 @@
 ---
 // Google advises against redirecting by browser language, so instead visitors
-// whose browser prefers Spanish get a dismissible prompt (written in Spanish)
-// on English pages. Hidden until the script decides to show it; floats, so it
-// causes no layout shift.
+// whose browser prefers the other language get a dismissible bar, written in that
+// language, at the top of the page. It sits in the page flow so it never covers
+// content; the inline script shows it before first paint, so nothing shifts.
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { getDict } from '../i18n/ui';
+import { getDict, getLang, languages } from '../i18n/ui';
 
-const t = getDict('es').suggest;
-const path = Astro.url.pathname.slice(1);
+const current = getLang(Astro.currentLocale);
+const other = current === 'en' ? 'es' : 'en';
+const t = getDict(other).suggest;
+const path = Astro.url.pathname.replace(/^\/es(\/|$)/, '/').slice(1);
 ---
 
-<aside class="suggest" lang="es-MX" aria-label={t.action} hidden>
-	<p>{t.text}</p>
-	<a class="link" href={getRelativeLocaleUrl('es', path)}>{t.action}</a>
-	<button type="button" aria-label={t.dismiss} title={t.dismiss}>×</button>
+<aside class="suggest" lang={languages[other].htmlLang} aria-label={t.action} data-current={current} data-other={other} hidden>
+	<div class="wrap bar">
+		<p>{t.text}</p>
+		<a class="link" href={getRelativeLocaleUrl(other, path)}>{t.action}</a>
+		<button type="button" aria-label={t.dismiss} title={t.dismiss}>
+			<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+				<path d="M3.5 3.5l9 9m0-9l-9 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+			</svg>
+		</button>
+	</div>
 </aside>
 
-<script>
-	const box = document.querySelector<HTMLElement>('.suggest');
-	if (box) {
+<script is:inline>
+	(() => {
+		const box = document.querySelector('.suggest');
+		const { current, other } = box.dataset;
 		try {
 			const pref = (navigator.languages?.[0] ?? navigator.language ?? '').toLowerCase();
 			// 'lang' is set by an explicit choice: the switcher, this link, or dismissing.
-			if (pref.startsWith('es') && !localStorage.getItem('lang')) box.hidden = false;
+			if (pref.startsWith(other) && !localStorage.getItem('lang')) box.hidden = false;
 
-			const remember = (lang: string) => localStorage.setItem('lang', lang);
-			box.querySelector('a')?.addEventListener('click', () => remember('es'));
-			box.querySelector('button')?.addEventListener('click', () => {
-				remember('en');
+			const remember = (lang) => localStorage.setItem('lang', lang);
+			box.querySelector('a').addEventListener('click', () => remember(other));
+			box.querySelector('button').addEventListener('click', () => {
 				box.hidden = true;
+				remember(current);
+				document.querySelector('.brand')?.focus({ preventScroll: true });
 			});
 		} catch {}
-	}
+	})();
 </script>
 
 <style>
 	.suggest {
-		position: fixed;
-		z-index: 10;
-		left: 50%;
-		bottom: 1rem;
-		transform: translateX(-50%);
-		width: max-content;
-		max-width: calc(100% - 2rem);
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 1rem;
-		padding: 0.75rem 0.75rem 0.75rem 1.1rem;
 		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: 4px;
+		border-bottom: 1px solid var(--line);
 		font-size: 0.9375rem;
-		animation: rise 0.4s ease both;
 	}
-	.suggest[hidden] {
-		display: none;
+	.bar {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
 	}
 	a {
 		font-weight: 500;
 		color: var(--accent);
 	}
 	button {
-		padding: 0 0.4rem;
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin: 0 -0.875rem 0 auto; /* lines the icon up with the page edge */
+		padding: 0;
 		background: none;
 		border: 0;
 		color: var(--muted);
-		font-size: 1.25rem;
-		line-height: 1;
 		cursor: pointer;
 	}
 	button:hover {
 		color: var(--ink);
 	}
-	@keyframes rise {
-		from {
-			opacity: 0;
-			transform: translate(-50%, 8px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.suggest {
-			animation: none;
+	/* Phones: the link says it all; one short row keeps the hero button in view. */
+	@media (max-width: 40rem) {
+		p {
+			display: none;
 		}
 	}
 </style>

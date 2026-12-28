@@ -8,6 +8,7 @@ import { getLang, useTranslations } from '../i18n/ui';
 const t = useTranslations(Astro.currentLocale);
 const links = [
 	{ label: t.nav.services, href: '#services' },
+	{ label: t.nav.experience, href: '#experience' },
 	{ label: t.nav.process, href: '#process' },
 	{ label: t.nav.contact, href: '#contact' },
 ];
@@ -16,7 +17,7 @@ const links = [
 <header class="wrap nav">
 	<a href={getRelativeLocaleUrl(getLang(Astro.currentLocale))} class="brand">{site.brand}</a>
 	<nav aria-label={t.nav.label}>
-		{links.map((l) => <a class="link section-link" href={l.href}>{l.label}</a>)}
+		{links.map((l) => <a class:list={['link', { secondary: l.href !== '#contact' }]} href={l.href}>{l.label}</a>)}
 		<LanguageSwitcher />
 		<ThemeToggle />
 	</nav>
@@ -29,10 +30,13 @@ const links = [
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 0.75rem 1.5rem;
-		padding-top: 1.5rem;
-		padding-bottom: 1.5rem;
+		padding-top: 1rem;
+		padding-bottom: 1rem;
 	}
 	.brand {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
 		font-family: var(--mono);
 		font-weight: 500;
 		text-decoration: none;
@@ -43,9 +47,22 @@ const links = [
 		gap: 1.25rem;
 		font-size: 0.9375rem;
 	}
-	/* One-page site: on narrow screens keep just the brand, language and theme. */
+	/* Navigation reads as links by position, so the underline only grows in on hover. */
+	nav .link {
+		background-size: 0 1px;
+	}
+	nav .link:hover {
+		background-size: 100% 1px;
+	}
+	/* One-page site: on narrow screens keep just the brand, contact, language and theme. */
 	@media (max-width: 40rem) {
-		.section-link {
+		.nav {
+			column-gap: 0.5rem;
+		}
+		nav {
+			gap: 0.5rem;
+		}
+		.secondary {
 			display: none;
 		}
 	}

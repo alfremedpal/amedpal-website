@@ -2,6 +2,7 @@
 import Krackle from '../Krackle.astro';
 import CallToAction from '../CallToAction.astro';
 import Certification from '../Certification.astro';
+import ExternalLink from '../ExternalLink.astro';
 import { site } from '../../data/site';
 import { useTranslations } from '../../i18n/ui';
 
@@ -17,6 +18,10 @@ const t = useTranslations(Astro.currentLocale);
 	<div class="proof">
 		<p class="label status"><span class="dot" aria-hidden="true"></span>{t.hero.status}</p>
 		<Certification />
+		<p class="label">{t.hero.work} <a class="link names" href="#experience">Mozilla Foundation, Grupo Ángeles</a></p>
+		<p class="label profiles">
+			{site.socials.map((s) => <ExternalLink class="link" href={s.href}>{s.label}</ExternalLink>)}
+		</p>
 	</div>
 </section>
 
@@ -46,6 +51,20 @@ const t = useTranslations(Astro.currentLocale);
 		font-size: 1.1875rem;
 		color: var(--muted);
 	}
+	/* Phones: compact enough to keep the WhatsApp button on the first screen. */
+	@media (max-width: 40rem) {
+		.hero {
+			padding-top: 1rem;
+		}
+		h1 {
+			font-size: clamp(2rem, 10.5vw, 3rem);
+			margin: 0.75rem 0 1.25rem;
+		}
+		.lede {
+			font-size: 1.0625rem;
+			line-height: 1.5;
+		}
+	}
 	.proof {
 		display: flex;
 		flex-wrap: wrap;
@@ -63,7 +82,14 @@ const t = useTranslations(Astro.currentLocale);
 		height: 0.5rem;
 		border-radius: 50%;
 		background: #3f9b5b;
-		animation: pulse 2.4s ease-in-out infinite;
+		animation: pulse 2.4s ease-in-out 2;
+	}
+	/* Wraps as a whole, so client names are never split. */
+	.names {
+		white-space: nowrap;
+	}
+	.profiles a + a {
+		margin-left: 1.5rem;
 	}
 	@keyframes pulse {
 		50% {

@@ -1,0 +1,66 @@
+---
+// The three audiences, each with a WhatsApp link that opens with a fitting message.
+import Section from '../Section.astro';
+import ExternalLink from '../ExternalLink.astro';
+import { whatsappUrl } from '../../data/site';
+import { useTranslations } from '../../i18n/ui';
+
+const t = useTranslations(Astro.currentLocale);
+const items = t.situations.items.map((s) => ({ ...s, href: whatsappUrl(s.message) }));
+---
+
+<Section label={t.situations.label}>
+	<h2>{t.situations.title}</h2>
+	<ul class="rows" role="list">
+		{
+			items.map((s) => (
+				<li>
+					<h3>{s.who}</h3>
+					<div>
+						<p>{s.text}</p>
+						{s.href && <ExternalLink class="link" href={s.href}>{s.action}</ExternalLink>}
+					</div>
+				</li>
+			))
+		}
+	</ul>
+</Section>
+
+<style>
+	.rows {
+		list-style: none;
+		padding: 0;
+		margin: 1.5rem 0 0;
+	}
+	li {
+		display: grid;
+		gap: 0.5rem 2rem;
+		padding: 1.5rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	li:last-child {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+	@media (min-width: 64rem) {
+		li {
+			grid-template-columns: 1fr 1.25fr;
+		}
+	}
+	p {
+		margin-bottom: 0.75rem;
+		color: var(--muted);
+	}
+	/* inline-block keeps the whole link tappable when it wraps; a text underline then marks every line. */
+	a {
+		display: inline-block;
+		font-weight: 500;
+		background: none;
+		text-decoration: underline 1px;
+		text-decoration-skip-ink: none;
+		text-underline-offset: 0.3em;
+	}
+	a:hover {
+		text-decoration-thickness: 2px;
+	}
+</style>

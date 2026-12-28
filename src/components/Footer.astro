@@ -1,4 +1,5 @@
 ---
+import ExternalLink from './ExternalLink.astro';
 import { site } from '../data/site';
 import { useTranslations } from '../i18n/ui';
 
@@ -7,12 +8,11 @@ const t = useTranslations(Astro.currentLocale);
 
 <footer class="wrap footer">
 	<span class="label">© {new Date().getFullYear()} {site.name}</span>
+	<a class="link label" href="#top">{t.footer.top}</a>
 	<nav class="label" aria-label={t.footer.social}>
 		{
 			site.socials.map((s) => (
-				<a class="link" href={s.href} target="_blank" rel="noreferrer">
-					{s.label}
-				</a>
+				<ExternalLink class="link" href={s.href}>{s.label}</ExternalLink>
 			))
 		}
 	</nav>
@@ -22,14 +22,14 @@ const t = useTranslations(Astro.currentLocale);
 	.footer {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: baseline;
 		justify-content: space-between;
 		gap: 1rem;
 		padding-top: 2rem;
 		padding-bottom: 2.5rem;
-		border-top: 1px solid var(--line);
+		background: linear-gradient(var(--line), var(--line)) top / calc(100% - 2 * var(--gutter)) 1px no-repeat;
 	}
-	nav {
-		display: flex;
-		gap: 1.5rem;
+	nav a + a {
+		margin-left: 1.5rem;
 	}
 </style>

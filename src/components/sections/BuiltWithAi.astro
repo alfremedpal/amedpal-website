@@ -1,19 +1,22 @@
 ---
 import Section from '../Section.astro';
+import ExternalLink from '../ExternalLink.astro';
+import { whatsappUrl } from '../../data/site';
 import { useTranslations } from '../../i18n/ui';
 
 const t = useTranslations(Astro.currentLocale);
+const whatsapp = whatsappUrl(t.situations.items[0].message);
 ---
 
 <Section label={t.ai.label}>
 	<h2>{t.ai.title}</h2>
 	<p class="body">{t.ai.body}</p>
 	<!-- The problems people message me with, as a chat thread, plus my reply. -->
-	<ul class="chat" role="list">
+	<p class="label examples" id="chat-examples">{t.ai.examples}</p>
+	<ul class="chat" role="list" aria-labelledby="chat-examples">
 		{
 			t.ai.pains.map((p, i) => (
 				<li class="bubble in" style={`--i:${i}`}>
-					<span class="sr-only">{t.ai.from} </span>
 					{p}
 				</li>
 			))
@@ -21,15 +24,19 @@ const t = useTranslations(Astro.currentLocale);
 		<li class="bubble out" style={`--i:${t.ai.pains.length}`}>
 			<span class="sr-only">{t.ai.me} </span>
 			{t.ai.reply}
+			{whatsapp && <ExternalLink class="link reply" href={whatsapp}>{t.cta.whatsapp}</ExternalLink>}
 		</li>
 	</ul>
 </Section>
 
 <style>
+	.examples {
+		margin-top: 2.25rem;
+	}
 	.chat {
 		list-style: none;
 		padding: 0;
-		margin: 2.25rem 0 0;
+		margin: 0.75rem 0 0;
 		max-width: 34rem;
 		display: flex;
 		flex-direction: column;
@@ -45,6 +52,7 @@ const t = useTranslations(Astro.currentLocale);
 	.in {
 		align-self: flex-start;
 		background: var(--surface);
+		border: 1px solid var(--line);
 		border-bottom-left-radius: 6px;
 	}
 	/* Outgoing: my reply, on the right. */
@@ -56,6 +64,17 @@ const t = useTranslations(Astro.currentLocale);
 		border-bottom-right-radius: 6px;
 	}
 
+	.reply {
+		display: block;
+		width: fit-content;
+		margin-top: 0.35rem;
+		font-weight: 500;
+	}
+	/* The accent is too close to the bubble colour for a focus ring. */
+	.reply:focus-visible {
+		outline-color: currentColor;
+	}
+
 	/* Bubbles arrive one by one when the section scrolls into view
 	   (Section adds .is-visible; .js gates it so no-JS shows everything). */
 	:global(.js) .bubble {
@@ -63,8 +82,8 @@ const t = useTranslations(Astro.currentLocale);
 		transform: translateY(8px);
 	}
 	:global(.js .is-visible) .bubble {
-		animation: arrive 0.45s ease forwards;
-		animation-delay: calc(0.25s + var(--i) * 0.35s);
+		animation: arrive 0.3s ease forwards;
+		animation-delay: calc(0.08s + var(--i) * 0.1s);
 	}
 	@keyframes arrive {
 		to {

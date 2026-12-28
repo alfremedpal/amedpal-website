@@ -1,0 +1,78 @@
+---
+import Section from '../Section.astro';
+import ExternalLink from '../ExternalLink.astro';
+import { site, whatsappUrl } from '../../data/site';
+import { useTranslations } from '../../i18n/ui';
+
+const t = useTranslations(Astro.currentLocale);
+const whatsapp = whatsappUrl(t.cta.whatsappText);
+---
+
+<Section id="experience" label={t.nav.experience}>
+	<h2>{t.experience.title}</h2>
+	<div class="intro">
+		{
+			site.photo ? (
+				<img class="photo" src={site.photo} alt={site.name} width="160" height="200" loading="lazy" />
+			) : (
+				import.meta.env.DEV && <div class="photo placeholder label">Photo 4:5</div>
+			)
+		}
+		<p class="body">{t.experience.body}</p>
+	</div>
+	<ul class="work" role="list">
+		{
+			t.experience.items.map((w) => (
+				<li>
+					<h3>{w.url ? <ExternalLink class="link" href={w.url}>{w.name}</ExternalLink> : w.name}</h3>
+					<p class="role">{w.role}</p>
+					<p class="text">{w.text}</p>
+				</li>
+			))
+		}
+	</ul>
+	{whatsapp && <p class="contact"><ExternalLink class="link" href={whatsapp}>{t.cta.whatsapp}</ExternalLink></p>}
+</Section>
+
+<style>
+	.intro {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 2rem;
+	}
+	.intro .body {
+		flex: 1 1 20rem;
+	}
+	.photo {
+		width: 10rem;
+		height: 12.5rem;
+		margin-top: 1.5rem;
+		object-fit: cover;
+		border-radius: 6px;
+	}
+	.placeholder {
+		display: grid;
+		place-items: center;
+		border: 1px dashed var(--muted);
+	}
+	.work {
+		list-style: none;
+		padding: 0;
+		margin: 2.5rem 0 0;
+		display: grid;
+		gap: 2.25rem;
+	}
+	.role {
+		margin-top: 0.25rem;
+		font-size: 0.9375rem;
+	}
+	.text {
+		margin-top: 0.5rem;
+		max-width: 40rem;
+		color: var(--muted);
+	}
+	.contact {
+		margin-top: 2.25rem;
+		font-weight: 500;
+	}
+</style>

@@ -5,7 +5,8 @@ import { useTranslations } from '../../i18n/ui';
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<Section id="process" labelAs="h2" label={t.process.label}>
+<Section id="process" label={t.nav.process}>
+	<h2>{t.process.label}</h2>
 	<ol class="steps" role="list">
 		{
 			t.process.items.map((s, i) => (
@@ -23,17 +24,16 @@ const t = useTranslations(Astro.currentLocale);
 	.steps {
 		list-style: none;
 		padding: 0;
-		margin: 0;
+		margin: 2.5rem 0 0;
 		display: grid;
 		gap: 2rem;
 	}
-	@media (min-width: 48rem) {
+	@media (min-width: 64rem) {
 		.steps {
 			grid-template-columns: repeat(3, 1fr);
 		}
 	}
 	h3 {
-		font-size: 1.625rem;
 		margin: 0.5rem 0;
 	}
 	p {

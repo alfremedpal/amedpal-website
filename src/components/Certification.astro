@@ -9,7 +9,7 @@ const t = useTranslations(Astro.currentLocale);
 const { verifyUrl, badge } = site.certification;
 ---
 
-<p class="cert label">
+<p class="cert">
 	{
 		badge ? (
 			<img src={badge} alt="" width="40" height="40" />
@@ -30,13 +30,9 @@ const { verifyUrl, badge } = site.certification;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.6rem;
-		color: var(--ink);
 	}
 	svg,
 	img {
 		flex-shrink: 0;
-	}
-	svg {
-		color: var(--accent);
 	}
 </style>

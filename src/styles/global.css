@@ -1,38 +1,55 @@
+/* Star plate: one ink on one ground. Light mode is the astronomer's negative (dark
+   stars, pale sky), dark mode the positive. `.negative` flips a block to the other. */
 :root {
-	--bg: #f6f4ef;
-	--surface: #eeebe3;
-	--ink: #1b1d1f;
-	--muted: #565a5f; /* stays at 4.5:1 even over the dot texture */
-	--line: #d9d5cb;
-	--accent: #a8461a;
+	--bg: #d5dde3;
+	--surface: #c6d0d8;
+	--ink: #0c1116;
+	--muted: #3f4a53;
+	--line: #6b7882;
 
-	--serif: 'Fraunces', Georgia, serif;
-	--sans: 'Figtree', system-ui, sans-serif;
-	--mono: 'IBM Plex Mono', ui-monospace, monospace;
+	--sans: 'Schibsted Grotesk', system-ui, sans-serif;
 
-	--max: 68rem;
-	--gutter: clamp(1rem, 4vw, 2.5rem);
+	--max: 80rem;
+	--gutter: clamp(1rem, 5vw, 4.5rem);
 }
-
+:root[data-theme='dark'],
+.negative {
+	--bg: #0c1116;
+	--surface: #19212a;
+	--ink: #dce4ea;
+	--muted: #9ba8b2;
+	--line: #66737e;
+	color-scheme: dark;
+}
+:root[data-theme='dark'] .negative {
+	--bg: #d5dde3;
+	--surface: #c6d0d8;
+	--ink: #0c1116;
+	--muted: #3f4a53;
+	--line: #6b7882;
+	color-scheme: light;
+}
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
-		--bg: #141516;
-		--surface: #1c1d1f;
-		--ink: #ecebe7;
-		--muted: #9a9ea3;
-		--line: #2e3033;
-		--accent: #e9814b;
+		--bg: #0c1116;
+		--surface: #19212a;
+		--ink: #dce4ea;
+		--muted: #9ba8b2;
+		--line: #66737e;
 		color-scheme: dark;
 	}
+	:root:not([data-theme='light']) .negative {
+		--bg: #d5dde3;
+		--surface: #c6d0d8;
+		--ink: #0c1116;
+		--muted: #3f4a53;
+		--line: #6b7882;
+		color-scheme: light;
+	}
 }
-:root[data-theme='dark'] {
-	--bg: #141516;
-	--surface: #1c1d1f;
-	--ink: #ecebe7;
-	--muted: #9a9ea3;
-	--line: #2e3033;
-	--accent: #e9814b;
-	color-scheme: dark;
+.negative {
+	background: var(--bg);
+	color: var(--ink);
 }
 
 *,
@@ -58,19 +75,22 @@ body {
 h1,
 h2,
 h3 {
-	font-family: var(--serif);
-	font-weight: 360;
-	/* Fraunces' soft axis rounds the terminals to match the dot texture. */
-	font-variation-settings: 'SOFT' 100, 'WONK' 0;
+	font-weight: 500;
 	line-height: 1.05;
-	letter-spacing: -0.02em;
+	letter-spacing: -0.035em;
 	margin: 0;
 	text-wrap: balance;
+}
+
+h2 {
+	font-size: clamp(2.125rem, 4.4vw, 3.5rem);
+	max-width: 20ch;
 }
 
 h3 {
 	font-size: 1.5rem;
 	line-height: 1.2;
+	letter-spacing: -0.02em;
 }
 
 p {
@@ -87,7 +107,7 @@ a {
 }
 
 ::selection {
-	background: var(--accent);
+	background: var(--ink);
 	color: var(--bg);
 }
 
@@ -119,14 +139,12 @@ a {
 }
 
 .label {
-	font-family: var(--mono);
-	font-size: 0.8125rem;
-	letter-spacing: 0.02em;
+	font-size: 1rem;
 	color: var(--muted);
 }
 
 :focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid currentColor;
 	outline-offset: 3px;
 }
 /* Only focused by the skip link; a ring around the whole page says nothing. */
@@ -154,27 +172,15 @@ main:focus {
 	transform: translateY(-50%);
 }
 
-/* Opacity only: a shifted section would throw off jumps to its anchor. */
-.js [data-reveal] {
-	opacity: 0;
-	transition: opacity 0.6s ease;
-}
-.js [data-reveal].is-visible {
-	opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
 	}
-	.js [data-reveal] {
-		opacity: 1;
-		transition: none;
-	}
 }
 
 .body {
-	max-width: 38rem;
-	margin-top: 1.25rem;
+	max-width: 36rem;
+	margin-top: 1.5rem;
+	font-size: 1.1875rem;
 	color: var(--muted);
 }

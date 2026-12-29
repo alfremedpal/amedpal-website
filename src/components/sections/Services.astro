@@ -6,7 +6,7 @@ import { useTranslations } from '../../i18n/ui';
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<Section id="services" label={t.nav.services}>
+<Section id="services">
 	<h2>{t.services.label}</h2>
 	<ul class="rows" role="list">
 		{
@@ -25,19 +25,18 @@ const t = useTranslations(Astro.currentLocale);
 	.rows {
 		list-style: none;
 		padding: 0;
-		margin: 1.5rem 0 0;
-	}
-	li {
+		margin: 3rem 0 0;
 		display: grid;
-		gap: 0.5rem;
-		padding: 1.5rem 0;
-		border-bottom: 1px solid var(--line);
+		gap: 2.5rem 5rem;
 	}
-	li:last-child {
-		border-bottom: 0;
+	@media (min-width: 48rem) {
+		.rows {
+			grid-template-columns: 1fr 1fr;
+		}
 	}
 	p {
+		margin-top: 0.5rem;
+		max-width: 34rem;
 		color: var(--muted);
-		max-width: 40rem;
 	}
 </style>

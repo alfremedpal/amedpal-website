@@ -1,0 +1,228 @@
+---
+// Spiral galaxy drawn as an astronomer's glass plate: a negative, so stars are dark
+// on a pale sky (dark mode shows the positive). Generated at build time with a fixed
+// seed and shipped as plain SVG. The hero draws it; later instances pass `reuse` and
+// point at the same shapes, so the dots are in the page only once. With `cluster` it is a
+// small loose group of stars instead: no spiral, no turning.
+// Where motion is welcome, a canvas takes over and lets every star drift a little.
+interface Props {
+	reuse?: boolean;
+	cluster?: { stars: number; seed: number };
+	class?: string;
+}
+const { reuse = false, cluster, class: className } = Astro.props;
+
+const SIZE = cluster ? 400 : 1000;
+const C = SIZE / 2;
+const ARMS = 2;
+const TURNS = 1.35;
+const STARS_PER_ARM = 620;
+const CORE_STARS = 170;
+const FIELD_STARS = 260;
+const DIAMETERS = [3, 6, 10, 16, 24, 36];
+// A few stars are amber or blue, as real ones are. Mid-tones, so they hold on both grounds.
+const TINTS = ['#b87333', '#4f7fb8'];
+const TINT_EVERY = cluster ? 6 : 16; // counts only stars big enough to show a colour, outside the spiral's core
+
+// Park-Miller PRNG, plus a normal distribution built on it.
+let seed = cluster?.seed ?? 5;
+const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const gauss = (sd: number) => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand()) * sd;
+
+// Each star is a zero-length line with round caps; stars of one size and colour share a path.
+// The tinted paths come last, so they sit on top.
+const paths = ['currentColor', ...TINTS].flatMap((color) => DIAMETERS.map((d) => ({ color, d, path: '' })));
+let sizable = 0;
+const star = (angle: number, radius: number, size: number) => {
+	if (radius + size / 2 > C - 12) return; // would be cut off at the edge once it drifts
+	const d = DIAMETERS.reduce((a, b) => (Math.abs(b - size) < Math.abs(a - size) ? b : a));
+	const x = Math.round(C + Math.cos(angle) * radius);
+	const y = Math.round(C + Math.sin(angle) * radius);
+	const n = d >= 10 && (cluster || radius > 120) ? ++sizable : 0;
+	const color = n && n % TINT_EVERY === 0 ? TINTS[(n / TINT_EVERY) % TINTS.length] : 'currentColor';
+	paths.find((p) => p.d === d && p.color === color)!.path += `M${x} ${y}h0`;
+};
+
+if (cluster) {
+	for (let n = 0; n < cluster.stars; n++) star(rand() * Math.PI * 2, Math.abs(gauss(95)), 2 + 16 * rand() ** 3);
+} else if (!reuse) {
+	for (let arm = 0; arm < ARMS; arm++) {
+		for (let n = 0; n < STARS_PER_ARM; n++) {
+			const t = Math.pow(rand(), 0.8); // 0 = core, 1 = tip of the arm
+			const width = 14 + 46 * t;
+			const off = gauss(width); // distance from the middle of the arm
+			const size = (1 - Math.abs(off) / (width * 2.2)) * (34 - 20 * t) * (0.25 + rand() * 0.85);
+			star(t * Math.PI * 2 * TURNS + (arm * Math.PI * 2) / ARMS, 60 + t * 430 + off, size);
+		}
+	}
+	for (let n = 0; n < CORE_STARS; n++) {
+		const r = Math.abs(gauss(48));
+		star(rand() * Math.PI * 2, r, (8 + rand() * 28) * (1 - Math.min(0.8, r / 170)));
+	}
+	for (let n = 0; n < FIELD_STARS; n++) star(rand() * Math.PI * 2, Math.sqrt(rand()) * 495, 1 + rand() * 4);
+}
+---
+
+<div class:list={['galaxy', className, { cluster }]} aria-hidden="true">
+	<svg viewBox={`0 0 ${SIZE} ${SIZE}`} fill="none" stroke="currentColor" stroke-linecap="round">
+		{
+			reuse ? (
+				<use href="#galaxy" />
+			) : (
+				<g id={cluster ? undefined : 'galaxy'}>
+					{paths.filter((p) => p.path).map((p) => <path d={p.path} stroke-width={p.d} stroke={p.color} />)}
+				</g>
+			)
+		}
+	</svg>
+	<canvas></canvas>
+</div>
+
+<script>
+	const FRAME = 1000 / 30; // the drift is slow, so 30 frames a second is plenty
+
+	// The stars come from the SVG itself. Each drifts on its own small, slow path; big ones move less.
+	const starsOf = (paths: NodeListOf<Element>) => [...paths].flatMap((path) => {
+		const r = Number(path.getAttribute('stroke-width')) / 2;
+		const color = path.getAttribute('stroke')!;
+		return [...path.getAttribute('d')!.matchAll(/M(\d+) (\d+)/g)].map(([, x, y]) => ({
+			x: Number(x),
+			y: Number(y),
+			r,
+			color,
+			reach: (4 + Math.random() * 8) * (1 - r / 30),
+			speedX: 0.4 + Math.random() * 0.7, // radians a second
+			speedY: 0.4 + Math.random() * 0.7,
+			phase: Math.random() * Math.PI * 2,
+		}));
+	});
+
+	// Stars within NEAR of the mouse ease away from it, by PUSH at most (both in viewBox units).
+	const NEAR = 150;
+	const PUSH = 45;
+	let mouse: { x: number; y: number } | null = null;
+	addEventListener('pointermove', (e) => {
+		mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
+	});
+	document.documentElement.addEventListener('pointerleave', () => (mouse = null));
+
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+	document.querySelectorAll<HTMLElement>('.galaxy').forEach((box) => {
+		const canvas = box.querySelector('canvas')!;
+		const ctx = canvas.getContext('2d');
+		if (!ctx) return;
+		const SIZE = box.querySelector('svg')!.viewBox.baseVal.width;
+		const own = box.querySelectorAll('path');
+		const stars = starsOf(own.length ? own : document.querySelectorAll('#galaxy path'));
+		let frame = 0;
+		let last = 0;
+		let start = 0;
+		let visible = false;
+		let mx = 0; // the mouse as the stars feel it: it trails the real one
+		let my = 0;
+		let force = 0;
+
+		const draw = (now: number) => {
+			frame = requestAnimationFrame(draw);
+			if (now - last < FRAME - 4) return;
+			last = now;
+			start ||= now;
+			// Eases in from the SVG's exact positions, so the swap doesn't show.
+			const ease = Math.min((now - start) / 3000, 1) ** 2;
+			const style = getComputedStyle(box);
+			if (mouse) {
+				// From the window into the drawing, undoing the galaxy's turn.
+				const rect = box.getBoundingClientRect();
+				const turn = (-parseFloat(style.rotate) || 0) * (Math.PI / 180);
+				const dx = ((mouse.x - rect.left - rect.width / 2) * SIZE) / box.offsetWidth;
+				const dy = ((mouse.y - rect.top - rect.height / 2) * SIZE) / box.offsetWidth;
+				const tx = SIZE / 2 + dx * Math.cos(turn) - dy * Math.sin(turn);
+				const ty = SIZE / 2 + dx * Math.sin(turn) + dy * Math.cos(turn);
+				const follow = force < 0.02 ? 1 : 0.15;
+				mx += (tx - mx) * follow;
+				my += (ty - my) * follow;
+			}
+			force += ((mouse ? 1 : 0) - force) * 0.08;
+			const px = Math.round(box.offsetWidth * Math.min(devicePixelRatio, 1.5));
+			if (canvas.width !== px) canvas.width = canvas.height = px;
+			const scale = px / SIZE;
+			ctx.setTransform(scale, 0, 0, scale, 0, 0);
+			ctx.clearRect(0, 0, SIZE, SIZE);
+			let color = '';
+			for (const s of stars) {
+				// Stars come sorted by colour, so each colour is filled in one go.
+				if (s.color !== color) {
+					if (color) ctx.fill();
+					color = s.color;
+					ctx.fillStyle = color === 'currentColor' ? style.color : color; // follows the theme
+					ctx.beginPath();
+				}
+				let x = s.x + Math.sin((now / 1000) * s.speedX + s.phase) * s.reach * ease;
+				let y = s.y + Math.cos((now / 1000) * s.speedY + s.phase) * s.reach * ease;
+				const dx = x - mx;
+				const dy = y - my;
+				const d = Math.hypot(dx, dy);
+				if (force > 0.01 && d > 0 && d < NEAR) {
+					const push = (PUSH * force * (1 - d / NEAR) ** 2) / d;
+					// Kept inside the canvas, so no star is sliced at its edge.
+					x = Math.min(Math.max(x + dx * push, s.r), SIZE - s.r);
+					y = Math.min(Math.max(y + dy * push, s.r), SIZE - s.r);
+				}
+				ctx.moveTo(x + s.r, y);
+				ctx.arc(x, y, s.r, 0, Math.PI * 2);
+			}
+			ctx.fill();
+			box.classList.add('live');
+		};
+
+		// Runs only while on screen and while motion is welcome.
+		const update = () => {
+			cancelAnimationFrame(frame);
+			if (reduced.matches) box.classList.remove('live');
+			else if (visible) frame = requestAnimationFrame(draw);
+		};
+		new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting;
+			update();
+		}).observe(box);
+		reduced.addEventListener('change', update);
+	});
+</script>
+
+<style>
+	.galaxy {
+		position: absolute;
+		z-index: -1;
+		aspect-ratio: 1;
+		pointer-events: none;
+		animation: turn 300s linear infinite;
+	}
+	.cluster {
+		animation: none;
+	}
+	svg,
+	canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	canvas,
+	.live svg {
+		visibility: hidden;
+	}
+	.live canvas {
+		visibility: visible;
+	}
+	@keyframes turn {
+		to {
+			rotate: -360deg;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.galaxy {
+			animation: none;
+		}
+	}
+</style>

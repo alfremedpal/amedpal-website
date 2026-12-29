@@ -8,36 +8,45 @@ const t = useTranslations(Astro.currentLocale);
 const whatsapp = whatsappUrl(t.situations.items[0].message);
 ---
 
-<Section label={t.ai.label}>
-	<h2>{t.ai.title}</h2>
-	<p class="body">{t.ai.body}</p>
-	<!-- The problems people message me with, as a chat thread, plus my reply. -->
-	<p class="label examples" id="chat-examples">{t.ai.examples}</p>
-	<ul class="chat" role="list" aria-labelledby="chat-examples">
-		{
-			t.ai.pains.map((p, i) => (
-				<li class="bubble in" style={`--i:${i}`}>
-					{p}
+<Section>
+	<div class="split">
+		<div>
+			<h2>{t.ai.title}</h2>
+			<p class="body">{t.ai.body}</p>
+		</div>
+		<div>
+			<!-- The problems people message me with, as a chat thread, plus my reply. -->
+			<p class="examples" id="chat-examples">{t.ai.examples}</p>
+			<ul class="chat" role="list" aria-labelledby="chat-examples">
+				{t.ai.pains.map((p) => <li class="bubble in">{p}</li>)}
+				<li class="bubble out">
+					<span class="sr-only">{t.ai.me} </span>
+					{t.ai.reply}
+					{whatsapp && <ExternalLink class="link reply" href={whatsapp}>{t.cta.whatsapp}</ExternalLink>}
 				</li>
-			))
-		}
-		<li class="bubble out" style={`--i:${t.ai.pains.length}`}>
-			<span class="sr-only">{t.ai.me} </span>
-			{t.ai.reply}
-			{whatsapp && <ExternalLink class="link reply" href={whatsapp}>{t.cta.whatsapp}</ExternalLink>}
-		</li>
-	</ul>
+			</ul>
+		</div>
+	</div>
 </Section>
 
 <style>
+	.split {
+		display: grid;
+		gap: 3rem 5rem;
+	}
+	@media (min-width: 60rem) {
+		.split {
+			grid-template-columns: 1fr 1fr;
+			align-items: center;
+		}
+	}
 	.examples {
-		margin-top: 2.25rem;
+		color: var(--muted);
 	}
 	.chat {
 		list-style: none;
 		padding: 0;
 		margin: 0.75rem 0 0;
-		max-width: 34rem;
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
@@ -52,7 +61,6 @@ const whatsapp = whatsappUrl(t.situations.items[0].message);
 	.in {
 		align-self: flex-start;
 		background: var(--surface);
-		border: 1px solid var(--line);
 		border-bottom-left-radius: 6px;
 	}
 	/* Outgoing: my reply, on the right. */
@@ -69,35 +77,5 @@ const whatsapp = whatsappUrl(t.situations.items[0].message);
 		width: fit-content;
 		margin-top: 0.35rem;
 		font-weight: 500;
-	}
-	/* The accent is too close to the bubble colour for a focus ring. */
-	.reply:focus-visible {
-		outline-color: currentColor;
-	}
-
-	/* Bubbles arrive one by one when the section scrolls into view
-	   (Section adds .is-visible; .js gates it so no-JS shows everything). */
-	:global(.js) .bubble {
-		opacity: 0;
-		transform: translateY(8px);
-	}
-	:global(.js .is-visible) .bubble {
-		animation: arrive 0.3s ease forwards;
-		animation-delay: calc(0.08s + var(--i) * 0.1s);
-	}
-	@keyframes arrive {
-		to {
-			opacity: 1;
-			transform: none;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		:global(.js) .bubble {
-			opacity: 1;
-			transform: none;
-		}
-		:global(.js .is-visible) .bubble {
-			animation: none;
-		}
 	}
 </style>

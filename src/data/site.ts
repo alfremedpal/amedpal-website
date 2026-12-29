@@ -1,3 +1,5 @@
+import photo from '../assets/alfredo-portrait.jpg';
+
 export const site = {
 	name: 'Alfredo Medina',
 	brand: 'amedpal',
@@ -11,9 +13,8 @@ export const site = {
 		verifyUrl: 'https://cp.certmetrics.com/amazon/en/public/verify/credential/b6d80c6f33a2471f93f92a361722e4bc',
 		badge: '',
 	},
-	// Portrait for the Experience section: put the file in public/ and its path here, e.g. '/alfredo.jpg'.
-	// While empty, the dev server shows a placeholder and the live site shows nothing.
-	photo: '/alfredo-portrait.jpg',
+	// Portrait for the Experience section, from src/assets/ so Astro can optimize it.
+	photo,
 	socials: [
 		{ label: 'GitHub', href: 'https://github.com/alfremedpal/' },
 		{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/alfredo-medina-874749121/' },

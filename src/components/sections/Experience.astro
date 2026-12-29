@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import Section from '../Section.astro';
+import Galaxy from '../Galaxy.astro';
 import ExternalLink from '../ExternalLink.astro';
 import { site, whatsappUrl } from '../../data/site';
 import { useTranslations } from '../../i18n/ui';
@@ -8,17 +10,14 @@ const t = useTranslations(Astro.currentLocale);
 const whatsapp = whatsappUrl(t.cta.whatsappText);
 ---
 
-<Section id="experience" label={t.nav.experience}>
-	<h2>{t.experience.title}</h2>
+<Section id="experience" class="night" negative>
+	<Galaxy cluster={{ stars: 60, seed: 11 }} class="night-stars" />
 	<div class="intro">
-		{
-			site.photo ? (
-				<img class="photo" src={site.photo} alt={site.name} width="160" height="200" loading="lazy" />
-			) : (
-				import.meta.env.DEV && <div class="photo placeholder label">Photo 4:5</div>
-			)
-		}
-		<p class="body">{t.experience.body}</p>
+		<Image class="photo" src={site.photo} alt={site.name} width={200} height={250} densities={[1, 2]} />
+		<div>
+			<h2>{t.experience.title}</h2>
+			<p class="body">{t.experience.body}</p>
+		</div>
 	</div>
 	<ul class="work" role="list">
 		{
@@ -35,44 +34,72 @@ const whatsapp = whatsappUrl(t.cta.whatsappText);
 </Section>
 
 <style>
+	/* A patch of stars in the top corner. Global: these classes sit on child components. */
+	:global(.night) {
+		isolation: isolate;
+		overflow: hidden;
+	}
+	:global(.night-stars) {
+		top: -1rem;
+		right: -3rem;
+		width: 17rem;
+	}
+	/* The text sits beside the photo here, so the stars keep to the corner above it. */
+	@media (min-width: 48rem) {
+		:global(.night-stars) {
+			top: -2.5rem;
+			right: -1rem;
+			width: 11rem;
+		}
+	}
+	@media (min-width: 85rem) {
+		:global(.night-stars) {
+			top: 1rem;
+			right: max(0rem, 50% - 42rem);
+			width: 24rem;
+		}
+	}
 	.intro {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 2rem;
+		display: grid;
+		gap: 2rem 3.5rem;
 	}
-	.intro .body {
-		flex: 1 1 20rem;
-	}
+	/* Black and white, like the plates. */
 	.photo {
-		width: 10rem;
-		height: 12.5rem;
-		margin-top: 1.5rem;
+		width: 12.5rem;
+		height: 15.625rem;
 		object-fit: cover;
 		border-radius: 6px;
-	}
-	.placeholder {
-		display: grid;
-		place-items: center;
-		border: 1px dashed var(--muted);
+		filter: grayscale(1) contrast(1.08);
 	}
 	.work {
 		list-style: none;
 		padding: 0;
-		margin: 2.5rem 0 0;
+		margin: 4rem 0 0;
 		display: grid;
-		gap: 2.25rem;
+		gap: 2.5rem 3rem;
+	}
+	@media (min-width: 48rem) {
+		.intro {
+			grid-template-columns: auto 1fr;
+			align-items: end;
+		}
+	}
+	@media (min-width: 60rem) {
+		.work {
+			grid-template-columns: repeat(3, 1fr);
+		}
 	}
 	.role {
-		margin-top: 0.25rem;
-		font-size: 0.9375rem;
+		margin-top: 0.5rem;
+		font-weight: 600;
 	}
 	.text {
 		margin-top: 0.5rem;
-		max-width: 40rem;
+		max-width: 36rem;
 		color: var(--muted);
 	}
 	.contact {
-		margin-top: 2.25rem;
-		font-weight: 500;
+		margin-top: 3rem;
+		font-weight: 600;
 	}
 </style>

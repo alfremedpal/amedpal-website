@@ -45,7 +45,6 @@ const en = {
 		certVerify: 'Verify',
 	},
 	situations: {
-		label: 'Who I help',
 		title: 'Which one are you?',
 		items: [
 			{
@@ -69,7 +68,6 @@ const en = {
 		],
 	},
 	ai: {
-		label: 'Built with AI?',
 		title: 'AI got you a working app. Keeping it running is a different job.',
 		body: 'AI tools make building fast. Putting what you built in front of real customers, reliably, securely and without surprise costs, still takes experience. That’s the part I handle, and I explain it in plain language.',
 		pains: [
@@ -93,7 +91,7 @@ const en = {
 			},
 			{
 				title: 'Websites for local businesses',
-				text: 'A simple site or landing page for your products, with a menu your customers can order from through WhatsApp.',
+				text: 'From landing pages and product catalogs to interactive restaurant menus, WhatsApp orders and more.',
 			},
 			{
 				title: 'Digital tools for your business',
@@ -147,12 +145,10 @@ const en = {
 		],
 	},
 	ownership: {
-		label: 'What you keep',
 		title: 'You own everything.',
 		body: 'The accounts, the code and the docs are all yours. Ongoing support is optional.',
 	},
 	questions: {
-		label: 'Questions',
 		title: 'Before you write',
 		items: [
 			{ q: 'How do you charge?', a: 'It depends on the job: a fixed price, by the hour or monthly. The estimate is free, and you’ll know which one applies before we start.' },
@@ -161,7 +157,6 @@ const en = {
 		],
 	},
 	contact: {
-		label: 'Contact',
 		title: 'Tell me what you need.',
 		body: 'Small business or large team, early prototype or app that’s already live.',
 	},
@@ -205,7 +200,6 @@ const es: Dict = {
 		certVerify: 'Verificar',
 	},
 	situations: {
-		label: 'A quién ayudo',
 		title: '¿Cuál es tu caso?',
 		items: [
 			{
@@ -229,7 +223,6 @@ const es: Dict = {
 		],
 	},
 	ai: {
-		label: '¿Hecho con IA?',
 		title: 'La IA te dio una app que funciona. Mantenerla funcionando es otro trabajo.',
 		body: 'Con herramientas de IA, construir es rápido. Poner tu app frente a clientes reales, de forma confiable, segura y sin costos sorpresa, sigue requiriendo experiencia. De esa parte me encargo yo, y te la explico sin tecnicismos.',
 		pains: [
@@ -253,7 +246,7 @@ const es: Dict = {
 			},
 			{
 				title: 'Sitios web para negocios locales',
-				text: 'Un sitio sencillo o una página para mostrar tus productos, con un menú para que tus clientes pidan por WhatsApp.',
+				text: 'Desde páginas sencillas y catálogos de productos hasta menús interactivos para restaurantes, pedidos por WhatsApp y más.',
 			},
 			{
 				title: 'Herramientas digitales para tu negocio',
@@ -307,12 +300,10 @@ const es: Dict = {
 		],
 	},
 	ownership: {
-		label: 'Lo que es tuyo',
 		title: 'Todo es tuyo.',
 		body: 'Las cuentas, el código y la documentación son tuyos. El soporte posterior es opcional.',
 	},
 	questions: {
-		label: 'Preguntas',
 		title: 'Antes de escribirme',
 		items: [
 			{ q: '¿Cómo cobras?', a: 'Depende del trabajo: precio fijo, por hora o mensual. La cotización es gratis, y sabrás cuál aplica antes de empezar.' },
@@ -321,7 +312,6 @@ const es: Dict = {
 		],
 	},
 	contact: {
-		label: 'Contacto',
 		title: 'Cuéntame qué necesitas.',
 		body: 'Negocio pequeño o equipo grande, prototipo inicial o app que ya está en línea.',
 	},

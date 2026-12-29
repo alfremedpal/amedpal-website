@@ -1,35 +1,66 @@
 ---
 import Section from '../Section.astro';
+import Galaxy from '../Galaxy.astro';
 import { useTranslations } from '../../i18n/ui';
 
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<Section label={t.questions.label}>
-	<h2>{t.questions.title}</h2>
-	<ul class="questions" role="list">
-		{
-			t.questions.items.map((i) => (
-				<li>
-					<h3>{i.q}</h3>
-					<p>{i.a}</p>
-				</li>
-			))
-		}
-	</ul>
+<Section>
+	<div class="split">
+		<div class="heading">
+			<h2>{t.questions.title}</h2>
+			<Galaxy cluster={{ stars: 42, seed: 23 }} class="loose-stars" />
+		</div>
+		<ul class="questions" role="list">
+			{
+				t.questions.items.map((i) => (
+					<li>
+						<h3>{i.q}</h3>
+						<p>{i.a}</p>
+					</li>
+				))
+			}
+		</ul>
+	</div>
 </Section>
 
 <style>
+	.split {
+		display: grid;
+		gap: 2.5rem 5rem;
+	}
+	@media (min-width: 60rem) {
+		.split {
+			grid-template-columns: 1fr 1.4fr;
+		}
+	}
+	.heading {
+		position: relative;
+		isolation: isolate;
+	}
+	/* Fills the empty column under the heading; hidden on narrow screens, which have none.
+	   Global: it sits on a child component. */
+	:global(.loose-stars) {
+		margin-top: 1rem;
+		left: 3rem;
+		width: 18rem;
+	}
+	@media (max-width: 59.99rem) {
+		:global(.loose-stars) {
+			display: none;
+		}
+	}
 	.questions {
 		list-style: none;
 		padding: 0;
-		margin: 2.5rem 0 0;
+		margin: 0;
 		display: grid;
-		gap: 2rem;
+		gap: 2.25rem;
 	}
 	p {
 		margin-top: 0.5rem;
-		max-width: 40rem;
+		max-width: 38rem;
 		color: var(--muted);
 	}
 </style>

@@ -5,13 +5,14 @@ import { useTranslations } from '../../i18n/ui';
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<Section label={t.ownership.label}>
+<Section>
 	<h2>{t.ownership.title}</h2>
 	<p class="body">{t.ownership.body}</p>
 </Section>
 
 <style>
 	h2 {
-		--h2-size: clamp(2.5rem, 6vw, 4rem);
+		font-size: clamp(2.75rem, 9vw, 7.5rem);
+		letter-spacing: -0.045em;
 	}
 </style>

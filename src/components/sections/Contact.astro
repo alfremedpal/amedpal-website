@@ -1,21 +1,60 @@
 ---
 import Section from '../Section.astro';
 import CallToAction from '../CallToAction.astro';
-import Krackle from '../Krackle.astro';
+import Galaxy from '../Galaxy.astro';
 import { useTranslations } from '../../i18n/ui';
 
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<Section id="contact" label={t.contact.label}>
-	<Krackle side="left" seed={23} />
-	<h2 class="title">{t.contact.title}</h2>
-	<p class="body">{t.contact.body}</p>
-	<CallToAction />
+<Section id="contact" class="closing">
+	<Galaxy reuse class="rising" />
+	<div class="text">
+		<h2>{t.contact.title}</h2>
+		<p class="body">{t.contact.body}</p>
+		<CallToAction />
+	</div>
 </Section>
 
 <style>
-	.title {
-		--h2-size: clamp(2.5rem, 6vw, 4rem);
+	/* The same galaxy, rising at the end of the page. Global: these classes sit on child components. */
+	:global(.closing) {
+		isolation: isolate;
+		overflow: hidden;
+	}
+	:global(.rising) {
+		top: 5rem;
+		left: max(43.5rem, 50% + 2.5rem);
+		width: 60rem;
+	}
+	/* Softens the edge where the section cuts the galaxy off. */
+	:global(.closing)::after {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: auto 0 0;
+		height: 7rem;
+		background: linear-gradient(transparent, var(--bg));
+	}
+	.text {
+		max-width: 37.5rem;
+		padding-bottom: 3rem;
+	}
+	h2 {
+		font-size: clamp(2.5rem, 6vw, 4.375rem);
+		max-width: 12ch;
+	}
+	/* As in the hero: no room beside the text, so it rises below it. */
+	@media (max-width: 68.75rem) {
+		.text {
+			padding-bottom: 15rem;
+		}
+		:global(.rising) {
+			top: auto;
+			bottom: -27rem;
+			left: auto;
+			right: -14rem;
+			width: 42rem;
+		}
 	}
 </style>

@@ -9,7 +9,7 @@ const t = useTranslations(Astro.currentLocale);
 const items = t.situations.items.map((s) => ({ ...s, href: whatsappUrl(s.message) }));
 ---
 
-<Section label={t.situations.label}>
+<Section>
 	<h2>{t.situations.title}</h2>
 	<ul class="rows" role="list">
 		{
@@ -27,24 +27,26 @@ const items = t.situations.items.map((s) => ({ ...s, href: whatsappUrl(s.message
 </Section>
 
 <style>
+	/* Three voices in large type; the answer sits beside each. */
 	.rows {
 		list-style: none;
 		padding: 0;
-		margin: 1.5rem 0 0;
+		margin: 3rem 0 0;
+		display: grid;
+		gap: 2.75rem;
 	}
 	li {
 		display: grid;
-		gap: 0.5rem 2rem;
-		padding: 1.5rem 0;
-		border-bottom: 1px solid var(--line);
+		gap: 0.75rem 3rem;
 	}
-	li:last-child {
-		padding-bottom: 0;
-		border-bottom: 0;
+	h3 {
+		font-size: clamp(1.625rem, 3vw, 2.375rem);
+		line-height: 1.1;
 	}
-	@media (min-width: 64rem) {
+	@media (min-width: 60rem) {
 		li {
-			grid-template-columns: 1fr 1.25fr;
+			grid-template-columns: 1.2fr 1fr;
+			align-items: baseline;
 		}
 	}
 	p {
@@ -54,7 +56,7 @@ const items = t.situations.items.map((s) => ({ ...s, href: whatsappUrl(s.message
 	/* inline-block keeps the whole link tappable when it wraps; a text underline then marks every line. */
 	a {
 		display: inline-block;
-		font-weight: 500;
+		font-weight: 600;
 		background: none;
 		text-decoration: underline 1px;
 		text-decoration-skip-ink: none;

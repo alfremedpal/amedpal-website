@@ -5,15 +5,15 @@ import { useTranslations } from '../../i18n/ui';
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<Section id="process" label={t.nav.process}>
+<Section id="process">
 	<h2>{t.process.label}</h2>
 	<ol class="steps" role="list">
 		{
 			t.process.items.map((s, i) => (
 				<li>
-					<span class="label">{t.process.step} {i + 1}</span>
+					<p class="step"><span class="star" style={`--d:${[0.75, 1.75, 3.25][i]}rem`} aria-hidden="true" />{t.process.step} {i + 1}</p>
 					<h3>{s.title}</h3>
-					<p>{s.text}</p>
+					<p class="text">{s.text}</p>
 				</li>
 			))
 		}
@@ -24,19 +24,34 @@ const t = useTranslations(Astro.currentLocale);
 	.steps {
 		list-style: none;
 		padding: 0;
-		margin: 2.5rem 0 0;
+		margin: 3rem 0 0;
 		display: grid;
-		gap: 2rem;
+		gap: 2.5rem 3rem;
 	}
-	@media (min-width: 64rem) {
+	@media (min-width: 48rem) {
 		.steps {
 			grid-template-columns: repeat(3, 1fr);
 		}
 	}
-	h3 {
-		margin: 0.5rem 0;
+	/* The star gets bigger with every step. */
+	.step {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		height: 3.25rem;
+		color: var(--muted);
 	}
-	p {
+	.star {
+		width: var(--d);
+		height: var(--d);
+		border-radius: 50%;
+		background: var(--ink);
+	}
+	h3 {
+		margin: 1rem 0 0.5rem;
+	}
+	.text {
+		max-width: 26rem;
 		color: var(--muted);
 	}
 </style>

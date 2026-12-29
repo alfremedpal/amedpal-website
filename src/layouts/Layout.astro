@@ -64,12 +64,12 @@ const jsonLd = {
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/site.webmanifest" />
-		<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#141516" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#d5dde3" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0c1116" media="(prefers-color-scheme: dark)" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=IBM+Plex+Mono:wght@400;500&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap"
 			rel="stylesheet"
 		/>
 		<title>{errorTitle ?? t.meta.title}</title>
@@ -117,8 +117,6 @@ const jsonLd = {
 		</script>
 		<script is:inline>
 			document.documentElement.classList.add('js');
-			// If the reveal script below never runs, show everything anyway.
-			setTimeout(() => document.documentElement.dataset.reveal || document.documentElement.classList.remove('js'), 4000);
 			try {
 				const t = localStorage.getItem('theme');
 				if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
@@ -128,27 +126,5 @@ const jsonLd = {
 	<body>
 		<a class="skip" href="#main">{t.nav.skip}</a>
 		<slot />
-
-		<script>
-			// Gentle fade-in for sections as they enter the viewport.
-			document.documentElement.dataset.reveal = 'on';
-			const els = document.querySelectorAll('[data-reveal]');
-			const io = new IntersectionObserver(
-				(entries) => {
-					for (const e of entries) {
-						if (e.isIntersecting) {
-							e.target.classList.add('is-visible');
-							io.unobserve(e.target);
-						}
-					}
-				},
-				{ rootMargin: '0px 0px -10% 0px' },
-			);
-			els.forEach((el) => io.observe(el));
-			// Jumping to a section shows them all, so the scroll doesn't pass through blank ones.
-			document.querySelectorAll('a[href^="#"]').forEach((a) =>
-				a.addEventListener('click', () => els.forEach((el) => el.classList.add('is-visible'))),
-			);
-		</script>
 	</body>
 </html>

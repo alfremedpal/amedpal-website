@@ -22,7 +22,7 @@ const t = useTranslations(Astro.currentLocale);
 		button?.setAttribute('aria-pressed', String(isDark()));
 		// A chosen theme also sets the browser bar; otherwise the metas follow the system.
 		if (!root.dataset.theme) return;
-		const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+		const bg = getComputedStyle(document.body).backgroundColor;
 		document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = bg));
 	};
 

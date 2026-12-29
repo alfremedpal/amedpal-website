@@ -1,5 +1,5 @@
 ---
-import Krackle from '../Krackle.astro';
+import Galaxy from '../Galaxy.astro';
 import CallToAction from '../CallToAction.astro';
 import Certification from '../Certification.astro';
 import ExternalLink from '../ExternalLink.astro';
@@ -9,80 +9,94 @@ import { useTranslations } from '../../i18n/ui';
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<section class="wrap hero">
-	<Krackle />
-	<p class="label">{site.name} — {t.hero.eyebrow}</p>
-	<h1>{t.hero.titleA}<br /><em>{t.hero.titleB}</em></h1>
-	<p class="lede">{t.hero.lede}</p>
-	<CallToAction />
-	<div class="proof">
-		<p class="label status"><span class="dot" aria-hidden="true"></span>{t.hero.status}</p>
-		<Certification />
-		<p class="label">{t.hero.work} <a class="link names" href="#experience">Mozilla Foundation, Grupo Ángeles</a></p>
-		<p class="label profiles">
-			{site.socials.map((s) => <ExternalLink class="link" href={s.href}>{s.label}</ExternalLink>)}
-		</p>
+<section class="hero">
+	<Galaxy class="sky" />
+	<div class="wrap">
+		<div class="text">
+			<h1>{t.hero.titleA}<br />{t.hero.titleB}</h1>
+			<p class="lede">{t.hero.lede}</p>
+			<CallToAction />
+			<div class="proof">
+				<p>{site.name}. {t.hero.eyebrow}. {t.hero.status}.</p>
+				<Certification />
+				<p>{t.hero.work} <a class="link names" href="#experience">Mozilla Foundation, Grupo Ángeles</a></p>
+				<p class="profiles">
+					{site.socials.map((s) => <ExternalLink class="link" href={s.href}>{s.label}</ExternalLink>)}
+				</p>
+			</div>
+		</div>
 	</div>
 </section>
 
 <style>
+	/* Slides under the header, so the galaxy runs to the top of the page. */
 	.hero {
+		--header: 4.75rem;
 		position: relative;
 		isolation: isolate;
-		padding-top: clamp(4rem, 12vh, 8rem);
-		padding-bottom: clamp(4rem, 10vh, 7rem);
+		overflow: hidden;
+		margin-top: calc(-1 * var(--header));
+		padding: calc(var(--header) + clamp(1rem, 7vh, 5rem)) 0 clamp(3rem, 9vh, 6rem);
 	}
-	/* Phones: tighter gap under the nav; lift the dot band so it bleeds onto the lede above the CTA. */
-	@media (max-width: 48rem) {
-		.hero {
-			--krackle-lift: 5rem;
-			padding-top: clamp(2rem, 6vh, 3rem);
-		}
+	.text {
+		max-width: 37.5rem;
 	}
 	h1 {
-		font-size: clamp(3rem, 9vw, 6.5rem);
-		margin: 1.25rem 0 2rem;
-	}
-	h1 em {
-		color: var(--accent);
+		font-size: clamp(1.75rem, 9.2vw, 3.875rem);
+		line-height: 1.02;
 	}
 	.lede {
-		max-width: 38rem;
-		font-size: 1.1875rem;
-		color: var(--muted);
+		margin-top: 1.5rem;
+		font-size: 1.25rem;
+		line-height: 1.5;
+	}
+	/* Starts where the text column ends, whatever the window width. Global: the class sits on a child component. */
+	:global(.sky) {
+		top: 5%;
+		left: max(43.5rem, 50% + 2.5rem);
+		height: 108%;
+	}
+	/* No room beside the text: the galaxy rises from the bottom corner instead, its thin edge just behind the last lines. */
+	@media (max-width: 68.75rem) {
+		.hero {
+			padding-bottom: 20rem;
+		}
+		:global(.sky) {
+			top: auto;
+			bottom: -21rem;
+			left: auto;
+			right: -24rem;
+			height: 47.5rem;
+		}
 	}
 	/* Phones: compact enough to keep the WhatsApp button on the first screen. */
 	@media (max-width: 40rem) {
-		.hero {
-			padding-top: 1rem;
-		}
-		h1 {
-			font-size: clamp(2rem, 10.5vw, 3rem);
-			margin: 0.75rem 0 1.25rem;
-		}
 		.lede {
+			margin-top: 1.125rem;
 			font-size: 1.0625rem;
-			line-height: 1.5;
 		}
+	}
+	/* Softens the edge where the section cuts the galaxy off. */
+	.hero::after {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: auto 0 0;
+		height: 7rem;
+		background: linear-gradient(transparent, var(--bg));
 	}
 	.proof {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 1rem 2rem;
-		margin-top: 3rem;
+		display: grid;
+		gap: 0.75rem;
+		margin-top: 2.25rem;
+		font-size: 1rem;
 	}
-	.status {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-	}
-	.dot {
-		width: 0.5rem;
-		height: 0.5rem;
-		border-radius: 50%;
-		background: #3f9b5b;
-		animation: pulse 2.4s ease-in-out 2;
+	/* The galaxy reaches behind these lines here: a halo keeps the letters clear of the stars. */
+	@media (max-width: 68.75rem) {
+		.proof {
+			--halo: 0 0 0.2rem var(--bg);
+			text-shadow: var(--halo), var(--halo), var(--halo), var(--halo), var(--halo), var(--halo);
+		}
 	}
 	/* Wraps as a whole, so client names are never split. */
 	.names {
@@ -90,15 +104,5 @@ const t = useTranslations(Astro.currentLocale);
 	}
 	.profiles a + a {
 		margin-left: 1.5rem;
-	}
-	@keyframes pulse {
-		50% {
-			opacity: 0.35;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.dot {
-			animation: none;
-		}
 	}
 </style>
